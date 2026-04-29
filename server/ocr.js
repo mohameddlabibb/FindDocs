@@ -1,34 +1,28 @@
-const tesseract = require('node-tesseract-ocr');
+const { createWorker } = require('tesseract.js');
 const path = require('path');
 
-const OCR_CONFIG = {
-  lang: 'eng+ara',
-  oem: 1,
-  psm: 3,
-};
-
-/**
- * Run Tesseract OCR on an image file
- */
 async function runOCR(filePath) {
   const start = Date.now();
+  let worker;
   try {
-    const text = await tesseract.recognize(filePath, OCR_CONFIG);
+    worker = await createWorker(['eng', 'ara']);
+    const { data: { text } } = await worker.recognize(filePath);
     return { text, processingTime: Date.now() - start, success: true };
   } catch (err) {
-    // Fallback: try English only
+    // Fallback: English only
     try {
-      const text = await tesseract.recognize(filePath, { lang: 'eng', oem: 1, psm: 3 });
+      if (worker) await worker.terminate().catch(() => {});
+      worker = await createWorker('eng');
+      const { data: { text } } = await worker.recognize(filePath);
       return { text, processingTime: Date.now() - start, success: true };
     } catch (err2) {
       return { text: '', processingTime: Date.now() - start, success: false, error: err2.message };
     }
+  } finally {
+    if (worker) await worker.terminate().catch(() => {});
   }
 }
 
-/**
- * Parse structured financial data from raw OCR text
- */
 function parseFinancialData(text) {
   const result = {
     invoice_number: null,
@@ -44,7 +38,6 @@ function parseFinancialData(text) {
 
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
 
-  // Invoice number patterns
   const invoicePatterns = [
     /invoice\s*#?\s*:?\s*([A-Z0-9\-\/]+)/i,
     /inv\s*#?\s*:?\s*([A-Z0-9\-\/]+)/i,
@@ -57,7 +50,6 @@ function parseFinancialData(text) {
     if (m) { result.invoice_number = m[1].trim(); break; }
   }
 
-  // Date patterns
   const datePatterns = [
     /(?:date|issued?|تاريخ)\s*:?\s*(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})/i,
     /(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{4})/,
@@ -66,13 +58,9 @@ function parseFinancialData(text) {
   ];
   for (const pat of datePatterns) {
     const m = text.match(pat);
-    if (m) {
-      result.issue_date = normalizeDate(m[1]);
-      break;
-    }
+    if (m) { result.issue_date = normalizeDate(m[1]); break; }
   }
 
-  // Total patterns
   const totalPatterns = [
     /(?:grand\s*total|total\s*amount|amount\s*due|إجمالي)\s*:?\s*[\$£€]?\s*([\d,]+\.?\d*)/i,
     /(?:total)\s*:?\s*[\$£€]?\s*([\d,]+\.?\d*)/i,
@@ -82,23 +70,19 @@ function parseFinancialData(text) {
     if (m) { result.grand_total = parseFloat(m[1].replace(/,/g, '')); break; }
   }
 
-  // Subtotal
   const subtotalMatch = text.match(/(?:subtotal|sub\s*total|قبل الضريبة)\s*:?\s*[\$£€]?\s*([\d,]+\.?\d*)/i);
   if (subtotalMatch) result.subtotal = parseFloat(subtotalMatch[1].replace(/,/g, ''));
 
-  // Tax
   const taxMatch = text.match(/(?:tax|vat|ضريبة|ض\.ق\.م)\s*:?\s*[\$£€]?\s*([\d,]+\.?\d*)/i);
   if (taxMatch) result.tax_amount = parseFloat(taxMatch[1].replace(/,/g, ''));
 
-  // Company names (look for lines before/after "To:", "From:", "Bill To:", etc.)
   const billToMatch = text.match(/(?:bill\s*to|to|customer|عميل)\s*:?\s*\n?\s*([^\n]{3,50})/i);
   if (billToMatch) result.customer_name = billToMatch[1].trim();
 
   const fromMatch = text.match(/(?:from|supplier|vendor|مورد)\s*:?\s*\n?\s*([^\n]{3,50})/i);
   if (fromMatch) result.supplier_name = fromMatch[1].trim();
 
-  // Extract line items (rows with qty x price = total pattern)
-  const itemPattern = /([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s]{2,30})\s+([\d,]+\.?\d*)\s+[\$£€]?\s*([\d,]+\.?\d*)\s+[\$£€]?\s*([\d,]+\.?\d*)/g;
+  const itemPattern = /([A-Za-z؀-ۿ][A-Za-z؀-ۿ\s]{2,30})\s+([\d,]+\.?\d*)\s+[\$£€]?\s*([\d,]+\.?\d*)\s+[\$£€]?\s*([\d,]+\.?\d*)/g;
   let itemMatch;
   while ((itemMatch = itemPattern.exec(text)) !== null) {
     const qty = parseFloat(itemMatch[2].replace(/,/g, ''));
@@ -119,16 +103,12 @@ function parseFinancialData(text) {
 
 function normalizeDate(dateStr) {
   if (!dateStr) return null;
-  // Try to parse and normalize to YYYY-MM-DD
   const cleaned = dateStr.replace(/\./g, '/').replace(/-/g, '/');
   const parts = cleaned.split('/');
   if (parts.length === 3) {
     let [a, b, c] = parts;
-    // If year is 4 digits and is the first part: YYYY/MM/DD
     if (a.length === 4) return `${a}-${b.padStart(2,'0')}-${c.padStart(2,'0')}`;
-    // Otherwise assume DD/MM/YYYY
     if (c.length === 4) return `${c}-${b.padStart(2,'0')}-${a.padStart(2,'0')}`;
-    // 2-digit year
     if (c.length === 2) return `20${c}-${b.padStart(2,'0')}-${a.padStart(2,'0')}`;
   }
   return dateStr;
