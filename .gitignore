@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Database files — never commit real data
+server/*.db
+server/*.db-shm
+server/*.db-wal
+server/*.db-journal
+
+# Uploaded documents — user data, stays local
+server/storage/invoices/*
+server/storage/receipts/*
+server/storage/quotations/*
+server/storage/purchase_orders/*
+!server/storage/invoices/.gitkeep
+!server/storage/receipts/.gitkeep
+!server/storage/quotations/.gitkeep
+!server/storage/purchase_orders/.gitkeep
+
+# Environment variables
+.env
+.env.local
+.env.production
+server/.env
+client/.env
+client/.env.local
+
+# Build output
+client/dist/
+client/build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/
+*.swp
+*.swo

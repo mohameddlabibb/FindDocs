@@ -1,0 +1,14 @@
+{
+  "name": "findocs",
+  "version": "1.0.0",
+  "description": "Offline Financial Document Management System for SMBs",
+  "scripts": {
+    "server": "node server/server.js",
+    "dev": "cd client && npm run dev",
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install",
+    "start": "concurrently \"npm run server\" \"npm run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

@@ -1,0 +1,201 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --surface-0: #080B0E;
+    --surface-1: #0D1117;
+    --surface-2: #141B22;
+    --surface-3: #1C242E;
+    --surface-4: #232E3A;
+    --amber: #F59E0B;
+    --amber-dim: #78500A;
+    --text-primary: #E8EDF2;
+    --text-secondary: #7A8899;
+    --text-muted: #4A5568;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(245,158,11,0.3);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--surface-0);
+    color: var(--text-primary);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface-1); }
+  ::-webkit-scrollbar-thumb { background: var(--surface-4); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--amber-dim); }
+
+  ::selection { background: rgba(245,158,11,0.3); color: white; }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border bg-surface-2;
+    border-color: var(--border);
+    background-color: var(--surface-2);
+  }
+
+  .card-hover {
+    @apply card transition-all duration-200;
+    &:hover {
+      border-color: var(--border-accent);
+      background-color: var(--surface-3);
+    }
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-150 text-sm;
+    background: var(--amber);
+    color: var(--surface-0);
+    &:hover { background: #FBBF24; }
+    &:active { transform: scale(0.98); }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-150 text-sm;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    background: transparent;
+    &:hover { 
+      color: var(--text-primary);
+      border-color: rgba(255,255,255,0.15);
+      background: var(--surface-3);
+    }
+    &:active { transform: scale(0.98); }
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-150 text-sm;
+    color: #F87171;
+    border: 1px solid rgba(248,113,113,0.2);
+    background: transparent;
+    &:hover { background: rgba(248,113,113,0.1); }
+  }
+
+  .input {
+    @apply w-full px-3 py-2 rounded-lg text-sm outline-none transition-all;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    &:focus {
+      border-color: var(--border-accent);
+      box-shadow: 0 0 0 2px rgba(245,158,11,0.1);
+    }
+    &::placeholder { color: var(--text-muted); }
+  }
+
+  .label {
+    @apply block text-xs font-medium mb-1.5;
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium;
+  }
+
+  .stat-card {
+    @apply card p-5;
+  }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .section-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Noise texture overlay */
+  .noise::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  .glow-amber {
+    box-shadow: 0 0 40px rgba(245,158,11,0.08), 0 0 80px rgba(245,158,11,0.04);
+  }
+
+  /* Status badges */
+  .status-draft { @apply badge; background: rgba(107,114,128,0.2); color: #9CA3AF; }
+  .status-pending { @apply badge; background: rgba(251,191,36,0.15); color: #FBBF24; }
+  .status-paid { @apply badge; background: rgba(52,211,153,0.15); color: #34D399; }
+  .status-cancelled { @apply badge; background: rgba(248,113,113,0.15); color: #F87171; }
+
+  /* Document type badges */
+  .type-invoice { @apply badge; background: rgba(96,165,250,0.15); color: #60A5FA; }
+  .type-receipt { @apply badge; background: rgba(52,211,153,0.15); color: #34D399; }
+  .type-purchase_order { @apply badge; background: rgba(167,139,250,0.15); color: #A78BFA; }
+  .type-quotation { @apply badge; background: rgba(251,146,60,0.15); color: #FB923C; }
+}
+
+/* Animated grid background */
+.grid-bg {
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Page transition */
+.page-enter { animation: pageEnter 0.3s ease forwards; }
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Number formatting */
+.currency::before { content: attr(data-currency) ' '; opacity: 0.5; font-size: 0.85em; }
+
+/* Recharts overrides */
+.recharts-tooltip-wrapper { z-index: 100; }
+.recharts-default-tooltip {
+  background: var(--surface-3) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+}
+
+/* Table styles */
+.data-table {
+  @apply w-full text-sm;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.data-table th {
+  @apply text-left py-3 px-4;
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  @apply py-3 px-4;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-primary);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tbody tr {
+  transition: background 0.15s ease;
+}
+.data-table tbody tr:hover td { background: var(--surface-3); }
